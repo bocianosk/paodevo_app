@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "96338819181",
+    "project_id": "paodevo",
+    "storage_bucket": "paodevo.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:96338819181:android:ca6de2df339dd85ba0e764",
+        "android_client_info": {
+          "package_name": "com.example.paodevo_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAan6mOzkE63UN2pvB9Vnrs19odHfhZlhk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
