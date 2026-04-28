@@ -1,4 +1,4 @@
-# 🥖 Padaria da Vovó — App de Gestão
+# 🥖 Pão da Vó — App de Gestão
 
 App Flutter para gestão de pedidos e geração de notas em PDF.
 
