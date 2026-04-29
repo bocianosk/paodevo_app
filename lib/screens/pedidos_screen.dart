@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:padaria_app/main.dart';
 import 'package:padaria_app/screens/novo_pedido_screen.dart';
+import 'package:padaria_app/screens/pendentes_screen.dart';
 import '../models/models.dart';
 import '../services/firestore_service.dart';
 import '../services/pdf_service.dart';
@@ -46,7 +48,10 @@ class _PedidosScreenState extends State<PedidosScreen> {
         // Lista exibida conforme filtro
         final exibidos = _filtro == 'hoje' ? pedidosHoje : pedidosAmanha;
 
-        return Column(
+    return Stack(
+      children: [
+        Column(
+
           children: [
             // ── Cards de resumo ──────────────────────────────
             _CardResumo(
@@ -93,6 +98,47 @@ class _PedidosScreenState extends State<PedidosScreen> {
                       ),
                     ),
             ),
+            ],
+            
+            ),
+             Positioned(
+            bottom: 20,
+            left: 20,
+            child: GestureDetector(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const PendentesScreen(),
+                  ),
+                );
+              },
+              child: Container(
+                width: 100,
+                height: 55,
+                decoration: BoxDecoration(
+                  color: Colors.red,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.2),
+                      blurRadius: 6,
+                    )
+                  ],
+                ),
+                child: const Center(
+                  child: Text(
+                    'Pendentes',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
           ],
         );
       },
@@ -456,11 +502,24 @@ class _CardPedido extends StatelessWidget {
 // ═══════════════════════════════════════════════════════════════════════════════
 // BOTTOM SHEET DE DETALHES
 // ═══════════════════════════════════════════════════════════════════════════════
-class _DetalhesPedido extends StatelessWidget {
+class _DetalhesPedido extends StatefulWidget {
   final Pedido pedido;
   final FirestoreService fs;
 
   const _DetalhesPedido({required this.pedido, required this.fs});
+
+  @override
+  State<_DetalhesPedido> createState() => _DetalhesPedidoState();
+}
+
+class _DetalhesPedidoState extends State<_DetalhesPedido> {
+  late Pedido pedido;
+
+  @override
+  void initState() {
+    super.initState();
+    pedido = widget.pedido;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -491,11 +550,11 @@ class _DetalhesPedido extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(pedido.nomeCliente,
+                child: Text(this.pedido.nomeCliente,
                     style: const TextStyle(
                         fontWeight: FontWeight.bold, fontSize: 20)),
               ),
-              Text('#${pedido.numeroPedido}',
+              Text('#${this.pedido.numeroPedido}',
                   style:
                       const TextStyle(color: Colors.grey, fontSize: 14)),
             ],
@@ -613,8 +672,18 @@ class _DetalhesPedido extends StatelessWidget {
             cor: pedido.pago ? Colors.green : AppTheme.corPrincipal,
             outline: pedido.pago,
             onTap: () async {
-              await fs.atualizarPago(pedido.id, !pedido.pago);
-              if (context.mounted) Navigator.pop(context);
+              final novo = !pedido.pago;
+
+              await widget.fs.atualizarPago(pedido.id, novo);
+
+              setState(() {
+                pedido = pedido.copyWith(pago: novo);
+              });
+
+              _mostrarFeedback(
+                'Pedido marcado como pago',
+                Colors.green,
+              );
             },
           ),
 
@@ -628,65 +697,27 @@ class _DetalhesPedido extends StatelessWidget {
             cor: pedido.entregue ? Colors.grey : Colors.green,
             outline: pedido.entregue,
             onTap: () async {
-              await fs.atualizarStatusPedido(
-                  pedido.id, pedido.entregue ? 'aberto' : 'entregue');
-              if (context.mounted) Navigator.pop(context);
-            },
-          ),
+              final novo = !pedido.entregue;
 
-          const SizedBox(height: 10),
+              await widget.fs.atualizarStatusPedido(
+                pedido.id,
+                novo ? 'entregue' : 'aberto',
+              );
 
-          const SizedBox(height: 10),
+              setState(() {
+                pedido = pedido.copyWith(
+                  status: novo ? 'entregue' : 'aberto',
+                );
+              });
 
-          _BotaoAcao(
-            label: 'Editar pedido',
-            icone: Icons.edit_outlined,
-            cor: Colors.orange,
-            outline: true,
-            onTap: () async {
-              Navigator.pop(context);
-
-              await Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => NovoPedidoScreen(pedidoEditar: pedido),
-                ),
+              _mostrarFeedback(
+                'Pedido marcado como entregue',
+                Colors.blue,
               );
             },
           ),
 
           const SizedBox(height: 10),
-
-            _BotaoAcao(
-              label: 'Excluir pedido',
-              icone: Icons.delete_outline,
-              cor: Colors.red,
-              outline: true,
-              onTap: () async {
-                final confirmar = await showDialog<bool>(
-                  context: context,
-                  builder: (_) => AlertDialog(
-                    title: const Text('Excluir pedido'),
-                    content: const Text('Tem certeza que deseja excluir?'),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(context, false),
-                        child: const Text('Cancelar'),
-                      ),
-                      TextButton(
-                        onPressed: () => Navigator.pop(context, true),
-                        child: const Text('Excluir'),
-                      ),
-                    ],
-                  ),
-                );
-
-                if (confirmar == true) {
-                  await fs.deletarPedido(pedido.id);
-                  if (context.mounted) Navigator.pop(context);
-                }
-              },
-            ),
 
           _BotaoAcao(
             label: 'Compartilhar nota (PDF)',
@@ -695,7 +726,81 @@ class _DetalhesPedido extends StatelessWidget {
             outline: true,
             onTap: () => PdfService.gerarECompartilhar(pedido),
           ),
+
+          const SizedBox(height: 12),
+
+          Row(
+            children: [
+              Expanded(
+                child: _BotaoAcao(
+                  label: 'Editar',
+                  icone: Icons.edit_outlined,
+                  cor: Colors.orange,
+                  outline: true,
+                  onTap: () async {
+                    Navigator.pop(context);
+
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => NovoPedidoScreen(pedidoEditar: pedido),
+                      ),
+                    );
+                  },
+                ),
+              ),
+
+              const SizedBox(width: 10),
+
+              Expanded(
+                child: _BotaoAcao(
+                  label: 'Excluir',
+                  icone: Icons.delete_outline,
+                  cor: Colors.red,
+                  outline: true,
+                  onTap: () async {
+                    final confirmar = await showDialog<bool>(
+                      context: context,
+                      builder: (_) => AlertDialog(
+                        title: const Text('Excluir pedido'),
+                        content: const Text('Tem certeza que deseja excluir?'),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(context, false),
+                            child: const Text('Cancelar'),
+                          ),
+                          TextButton(
+                            onPressed: () => Navigator.pop(context, true),
+                            child: const Text('Excluir'),
+                          ),
+                        ],
+                      ),
+                    );
+
+                    if (confirmar == true) {
+                      await widget.fs.deletarPedido(pedido.id);
+                      if (context.mounted) Navigator.pop(context);
+                    }
+                  },
+                ),
+              ),
+            ],
+          ),
         ],
+      ),
+    );
+  }
+
+  void _mostrarFeedback(String texto, Color cor) {
+    messengerKey.currentState?.showSnackBar(
+      SnackBar(
+        content: Text(texto),
+        backgroundColor: cor,
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.all(16),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
       ),
     );
   }

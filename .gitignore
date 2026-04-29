@@ -43,3 +43,18 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Firebase (NÃO subir)
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+
+# FlutterFire config (opcional esconder)
+lib/firebase_options.dart
+
+# VS Code (opcional)
+.vscode/
+
+# Mac / Windows lixo
+*.lock
+*.tmp
+Thumbs.db

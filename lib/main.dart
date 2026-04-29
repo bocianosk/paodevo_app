@@ -11,6 +11,8 @@ void main() async {
   runApp(const PadariaApp());
 }
 
+final messengerKey = GlobalKey<ScaffoldMessengerState>();
+
 class PadariaApp extends StatelessWidget {
   const PadariaApp({super.key});
 
@@ -19,6 +21,9 @@ class PadariaApp extends StatelessWidget {
     return MaterialApp(
       title: 'Pão de Vó',
       theme: AppTheme.tema,
+
+      scaffoldMessengerKey: messengerKey,     
+
       debugShowCheckedModeBanner: false,
 
       locale: const Locale('pt', 'BR'),
@@ -34,6 +39,7 @@ class PadariaApp extends StatelessWidget {
         Locale('en', 'US'),
       ],
 
+      
       home: AppRoot(), // 👈 só isso
     );
   }

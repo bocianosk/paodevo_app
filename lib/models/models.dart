@@ -197,4 +197,34 @@ class Pedido {
         'itens': itens.map((i) => i.toMap()).toList(),
         'numeroPedido': numeroPedido,
       };
+  
+  Pedido copyWith({
+    String? id,
+    String? clienteId,
+    String? nomeCliente,
+    String? enderecoCliente,
+    DateTime? data,
+    DateTime? dataEntrega,
+    String? status,
+    bool? pago,
+    double? total,
+    String? observacao,
+    List<ItemPedido>? itens,
+    int? numeroPedido,
+  }) {
+    return Pedido(
+      id: id ?? this.id,
+      clienteId: clienteId ?? this.clienteId,
+      nomeCliente: nomeCliente ?? this.nomeCliente,
+      enderecoCliente: enderecoCliente ?? this.enderecoCliente,
+      data: data ?? this.data,
+      dataEntrega: dataEntrega ?? this.dataEntrega,
+      status: status ?? this.status,
+      pago: pago ?? this.pago,
+      total: total ?? this.total,
+      observacao: observacao ?? this.observacao,
+      itens: itens ?? this.itens,
+      numeroPedido: numeroPedido ?? this.numeroPedido,
+    );
+  }
 }
